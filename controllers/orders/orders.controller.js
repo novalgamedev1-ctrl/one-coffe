@@ -34,6 +34,7 @@ exports.getOrders = async (req, res) => {
 
 exports.updateOrderStatus = async (req, res) => {
   const { id } = req.params;
+  const { status } = req.body;
 
   try {
     const order = await Order.findByPk(id);
@@ -41,7 +42,7 @@ exports.updateOrderStatus = async (req, res) => {
       return res.status(404).json({ error: "Order not found" });
     }
 
-    order.status = "completed";
+    order.status = status; // penting
     await order.save();
 
     res.json(order);
@@ -49,3 +50,5 @@ exports.updateOrderStatus = async (req, res) => {
     res.status(400).json({ error: error.message });
   }
 };
+
+

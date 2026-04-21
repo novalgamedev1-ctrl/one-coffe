@@ -12,7 +12,7 @@ const Order = sequelize.define("Order", {
     allowNull: false,
   },
   status: {
-    type: DataTypes.ENUM("pending", "completed"),
+    type: DataTypes.ENUM('pending', 'processing', 'completed', 'cancelled'),
     defaultValue: "pending",
   },
 });

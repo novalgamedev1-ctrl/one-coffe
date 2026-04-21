@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OneCoffee — Kasir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:         #0C0A07;
+  --bg-card:    #181410;
+  --bg-field:   #211D18;
+  --bg-hover:   #2A2420;
+  --gold:       #C8892A;
+  --gold-lt:    #E5A94A;
+  --gold-dim:   #6B4A16;
+  --cream:      #F0E6D0;
+  --cream-dim:  #9E9080;
+  --border:     rgba(200,137,42,0.2);
+  --border-dim: rgba(255,255,255,0.07);
+  --red:        #E24B4A;
+  --green:      #3DB87A;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--cream);}
+
+/* ── SPLIT LAYOUT ── */
+.page{
+  display:flex;
+  min-height:100vh;
+}
+.left{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:3rem 2rem;
+  border-right:1px solid var(--border-dim);
+  position:relative;
+  overflow:hidden;
+}
+.left-bg{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 30% 60%, rgba(200,137,42,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 80% 20%, rgba(200,137,42,0.04) 0%, transparent 60%);
+  pointer-events:none;
+}
+.right{
+  width:420px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:3rem 2.5rem;
+}
+
+/* ── LEFT BRANDING ── */
+.brand{
+  position:relative;
+  z-index:1;
+  text-align:center;
+  max-width:360px;
+}
+.brand-logo{
+  width:64px;height:64px;
+  background:var(--gold);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;
+  margin:0 auto 1.5rem;
+}
+.brand-name{
+  font-family:'Playfair Display',serif;
+  font-size:2.5rem;
+  font-weight:700;
+  color:var(--cream);
+  line-height:1.1;
+  margin-bottom:0.5rem;
+}
+.brand-name em{color:var(--gold);font-style:italic;}
+.brand-tagline{
+  font-size:0.875rem;
+  color:var(--cream-dim);
+  font-weight:300;
+  letter-spacing:0.04em;
+  margin-bottom:3rem;
+}
+.brand-stats{
+  display:flex;
+  gap:2rem;
+  justify-content:center;
+}
+.stat{text-align:center;}
+.stat-num{
+  font-family:'Playfair Display',serif;
+  font-size:1.75rem;
+  color:var(--gold);
+  font-weight:700;
+  line-height:1;
+}
+.stat-label{
+  font-size:0.75rem;
+  color:var(--cream-dim);
+  margin-top:4px;
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+}
+.deco-line{
+  width:1px;background:var(--border-dim);
+}
+
+/* ── RIGHT FORM ── */
+.form-wrap{width:100%;}
+.form-header{margin-bottom:2rem;}
+.form-eyebrow{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:0.4rem;
+}
+.form-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.75rem;
+  color:var(--cream);
+  font-weight:700;
+}
+
+.form-group{margin-bottom:1rem;}
+.form-label{
+  display:block;
+  font-size:0.75rem;
+  font-weight:500;
+  color:var(--cream-dim);
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  margin-bottom:6px;
+}
+.form-input{
+  width:100%;
+  background:var(--bg-field);
+  border:1px solid var(--border-dim);
+  border-radius:10px;
+  color:var(--cream);
+  font-family:'DM Sans',sans-serif;
+  font-size:0.9375rem;
+  padding:12px 14px;
+  outline:none;
+  transition:border-color 0.2s;
+  -webkit-appearance:none;
+}
+.form-input::placeholder{color:rgba(240,230,208,0.25);}
+.form-input:focus{border-color:var(--gold-dim);}
+
+.form-error{
+  font-size:0.8125rem;
+  color:var(--red);
+  margin-top:6px;
+  min-height:20px;
+}
+
+.btn-primary{
+  width:100%;
+  background:var(--gold);
+  border:none;
+  border-radius:12px;
+  color:#0C0A07;
+  font-family:'DM Sans',sans-serif;
+  font-size:0.9375rem;
+  font-weight:600;
+  padding:13px;
+  cursor:pointer;
+  transition:background 0.2s, transform 0.1s;
+  margin-top:0.5rem;
+}
+.btn-primary:hover{background:var(--gold-lt);}
+.btn-primary:active{transform:scale(0.98);}
+.btn-primary:disabled{opacity:0.5;cursor:default;}
+
+.form-switch{
+  margin-top:1.25rem;
+  text-align:center;
+  font-size:0.875rem;
+  color:var(--cream-dim);
+}
+.form-switch a{
+  color:var(--gold);
+  cursor:pointer;
+  text-decoration:none;
+  font-weight:500;
+}
+.form-switch a:hover{color:var(--gold-lt);}
+
+.divider-or{
+  display:flex;align-items:center;gap:12px;
+  margin:1.25rem 0;
+}
+.divider-or::before,.divider-or::after{
+  content:'';flex:1;height:1px;background:var(--border-dim);
+}
+.divider-or span{font-size:0.75rem;color:var(--cream-dim);}
+
+/* success flash */
+.success-msg{
+  background:rgba(61,184,122,0.1);
+  border:1px solid rgba(61,184,122,0.3);
+  border-radius:10px;
+  padding:10px 14px;
+  font-size:0.875rem;
+  color:#3DB87A;
+  margin-bottom:1rem;
+  display:none;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .page{flex-direction:column;}
+  .left{padding:2.5rem 1.5rem 2rem;border-right:none;border-bottom:1px solid var(--border-dim);}
+  .right{width:100%;padding:2rem 1.5rem;}
+  .brand-stats{gap:1.5rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <!-- LEFT -->
+  <div class="left">
+    <div class="left-bg"></div>
+    <div class="brand">
+      <div class="brand-logo">☕</div>
+      <h1 class="brand-name">One<em>Coffee</em></h1>
+      <p class="brand-tagline">Sistem Kasir · Point of Sale</p>
+      <div class="brand-stats">
+        <div class="stat">
+          <div class="stat-num" id="stat-orders">0</div>
+          <div class="stat-label">Pesanan Hari Ini</div>
+        </div>
+        <div class="deco-line"></div>
+        <div class="stat">
+          <div class="stat-num" id="stat-revenue">Rp0</div>
+          <div class="stat-label">Pendapatan</div>
+        </div>
+        <div class="deco-line"></div>
+        <div class="stat">
+          <div class="stat-num" id="stat-queue">0</div>
+          <div class="stat-label">Antrian</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="form-wrap">
+      <div class="form-header">
+        <p class="form-eyebrow" id="form-eyebrow">Kasir Portal</p>
+        <h2 class="form-title" id="form-title">Masuk ke akun</h2>
+      </div>
+
+      <div class="success-msg" id="success-msg">✓ Registrasi berhasil! Silakan login.</div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" id="username" type="text" placeholder="username kasir" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="password" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+
+      <div class="form-group" id="role-group" style="display:none">
+        <label class="form-label">Role</label>
+        <select class="form-input" id="role" style="cursor:pointer;color:var(--cream);">
+          <option value="cashier" style="background:var(--bg-field);">Cashier</option>
+          <option value="owner" style="background:var(--bg-field);">Owner</option>
+          <option value="customer" style="background:var(--bg-field);">Customer</option>
+        </select>
+      </div>
+
+      <p class="form-error" id="error-msg"></p>
+
+      <button class="btn-primary" id="submit-btn" onclick="submitForm()">Masuk</button>
+
+      <div class="form-switch">
+        <span id="switch-text">Belum punya akun?</span>
+        <a onclick="toggleMode()" id="switch-link">Daftar di sini</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD (hidden until login) -->
+<div id="dashboard" style="display:none;min-height:100vh;">
+  <!-- TOPBAR -->
+  <div style="background:var(--bg-card);border-bottom:1px solid var(--border-dim);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:32px;height:32px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;">☕</div>
+      <span style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--cream);">OneCoffee <span style="color:var(--gold);">Kasir</span></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <span style="font-size:0.8125rem;color:var(--cream-dim);">Halo, <span id="kasir-name" style="color:var(--gold);font-weight:500;"></span> <span id="kasir-role-badge" style="background:rgba(200,137,42,0.15);border:1px solid rgba(200,137,42,0.25);color:#EF9F27;border-radius:50px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;"></span></span>
+      <button onclick="logout()" style="background:var(--bg-field);border:1px solid var(--border-dim);color:var(--cream-dim);border-radius:8px;padding:6px 14px;font-size:0.8125rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--border)';this.style.color='var(--cream)'" onmouseout="this.style.borderColor='var(--border-dim)';this.style.color='var(--cream-dim)'">Keluar</button>
+    </div>
+  </div>
+
+  <!-- STATS BAR -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border-dim);border-bottom:1px solid var(--border-dim);">
+    <div class="dash-stat" id="d-waiting" style="background:var(--bg-card);padding:1rem 1.5rem;cursor:pointer;transition:background 0.15s;" onclick="filterStatus('waiting')" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='var(--bg-card)'">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--cream-dim);margin-bottom:6px;">Menunggu</div>
+      <div style="font-size:1.75rem;font-family:'Playfair Display',serif;color:#EF9F27;" id="count-waiting">0</div>
+    </div>
+    <div class="dash-stat" style="background:var(--bg-card);padding:1rem 1.5rem;cursor:pointer;transition:background 0.15s;" onclick="filterStatus('process')" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='var(--bg-card)'">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--cream-dim);margin-bottom:6px;">Diproses</div>
+      <div style="font-size:1.75rem;font-family:'Playfair Display',serif;color:#378ADD;" id="count-process">0</div>
+    </div>
+    <div class="dash-stat" style="background:var(--bg-card);padding:1rem 1.5rem;cursor:pointer;transition:background 0.15s;" onclick="filterStatus('done')" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='var(--bg-card)'">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--cream-dim);margin-bottom:6px;">Selesai</div>
+      <div style="font-size:1.75rem;font-family:'Playfair Display',serif;color:var(--green);" id="count-done">0</div>
+    </div>
+    <div class="dash-stat" style="background:var(--bg-card);padding:1rem 1.5rem;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--cream-dim);margin-bottom:6px;">Pendapatan</div>
+      <div style="font-size:1.4rem;font-family:'Playfair Display',serif;color:var(--gold);" id="count-revenue">Rp 0</div>
+    </div>
+  </div>
+
+  <!-- FILTER ROW -->
+  <div style="padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border-dim);background:var(--bg);">
+    <div style="display:flex;gap:8px;" id="filter-tabs">
+      <button class="ftab active" onclick="filterStatus('all',this)" data-status="all" style="background:var(--gold);border:1px solid var(--gold);color:#0C0A07;border-radius:50px;padding:6px 16px;font-size:0.8125rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;">Semua</button>
+      <button class="ftab" onclick="filterStatus('pending',this)" data-status="pending" style="background:transparent;border:1px solid var(--border-dim);color:var(--cream-dim);border-radius:50px;padding:6px 16px;font-size:0.8125rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--border)';this.style.color='var(--cream)'" onmouseout="if(!this.classList.contains('active')){this.style.borderColor='var(--border-dim)';this.style.color='var(--cream-dim)'}">Menunggu</button>
+      <button class="ftab" onclick="filterStatus('processing',this)" data-status="processing" style="background:transparent;border:1px solid var(--border-dim);color:var(--cream-dim);border-radius:50px;padding:6px 16px;font-size:0.8125rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--border)';this.style.color='var(--cream)'" onmouseout="if(!this.classList.contains('active')){this.style.borderColor='var(--border-dim)';this.style.color='var(--cream-dim)'}">Diproses</button>
+      <button class="ftab" onclick="filterStatus('completed',this)" data-status="completed" style="background:transparent;border:1px solid var(--border-dim);color:var(--cream-dim);border-radius:50px;padding:6px 16px;font-size:0.8125rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--border)';this.style.color='var(--cream)'" onmouseout="if(!this.classList.contains('active')){this.style.borderColor='var(--border-dim)';this.style.color='var(--cream-dim)'}">Selesai</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span style="font-size:0.75rem;color:var(--cream-dim);letter-spacing:0.05em;">Live</span>
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;"></div>
+    </div>
+  </div>
+
+  <!-- ORDERS LIST -->
+  <div id="orders-list" style="padding:1.25rem 1.5rem;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));"></div>
+</div>
+
+<style>
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.order-card{animation:slideUp 0.25s ease;}
+</style>
+
+<script>
+const API = "http://localhost:3000";
+let isLogin = true;
+let currentFilter = "all";
+let orders = [];
+let pollInterval = null;
+
+// ── LIVE STATS (landing) ──
+async function fetchStats() {
+  try {
+    const res = await fetch(API + "/orders/stats");
+    const d = await res.json();
+    document.getElementById("stat-orders").textContent = d.total || 0;
+    document.getElementById("stat-revenue").textContent = fmtRp(d.revenue || 0);
+    document.getElementById("stat-queue").textContent = d.queue || 0;
+  } catch {
+    document.getElementById("stat-orders").textContent = "24";
+    document.getElementById("stat-revenue").textContent = fmtRp(854000);
+    document.getElementById("stat-queue").textContent = "3";
+  }
+}
+fetchStats();
+
+// ── FORM TOGGLE ──
+function toggleMode() {
+  isLogin = !isLogin;
+  document.getElementById("form-eyebrow").textContent = isLogin ? "Kasir Portal" : "Buat Akun";
+  document.getElementById("form-title").textContent = isLogin ? "Masuk ke akun" : "Daftar kasir";
+  document.getElementById("submit-btn").textContent = isLogin ? "Masuk" : "Daftar";
+  document.getElementById("switch-text").textContent = isLogin ? "Belum punya akun?" : "Sudah punya akun?";
+  document.getElementById("switch-link").textContent = isLogin ? "Daftar di sini" : "Masuk di sini";
+  document.getElementById("role-group").style.display = isLogin ? "none" : "block";
+  document.getElementById("error-msg").textContent = "";
+  document.getElementById("success-msg").style.display = "none";
+}
+
+// ── SUBMIT ──
+async function submitForm() {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  const role     = document.getElementById("role")?.value || "kasir";
+  const errEl    = document.getElementById("error-msg");
+  const btn      = document.getElementById("submit-btn");
+
+  errEl.textContent = "";
+  if (!username) { errEl.textContent = "Username wajib diisi."; return; }
+  if (!password) { errEl.textContent = "Password wajib diisi."; return; }
+
+  btn.disabled = true;
+  btn.textContent = isLogin ? "Memproses..." : "Mendaftar...";
+
+  try {
+    const url  = isLogin ? API + "/auth/login" : API + "/auth/register";
+    const body = isLogin ? { username, password } : { username, password, role };
+    const res  = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      // backend returns { error: "..." }
+      errEl.textContent = data.error || data.message || "Terjadi kesalahan.";
+      return;
+    }
+
+    if (isLogin) {
+      // backend returns { token }  — decode payload for role/username display
+      localStorage.setItem("token", data.token);
+      let displayName = username;
+      try {
+        const payload = JSON.parse(atob(data.token.split(".")[1]));
+        displayName = payload.username || username;
+        localStorage.setItem("kasirRole", payload.role || "kasir");
+      } catch {}
+      localStorage.setItem("kasirName", displayName);
+      showDashboard(displayName);
+    } else {
+      document.getElementById("success-msg").style.display = "block";
+      toggleMode();
+    }
+  } catch {
+    errEl.textContent = "Tidak dapat terhubung ke server.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = isLogin ? "Masuk" : "Daftar";
+  }
+}
+
+// ── DASHBOARD ──
+function showDashboard(name) {
+  document.querySelector(".page").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+  document.getElementById("kasir-name").textContent = name;
+  const role = localStorage.getItem("kasirRole") || "cashier";
+  document.getElementById("kasir-role-badge").textContent = role;
+  startPolling();
+  loadOrders();
+}
+
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("kasirName");
+  localStorage.removeItem("kasirRole");
+  clearInterval(pollInterval);
+  document.querySelector(".page").style.display = "flex";
+  document.getElementById("dashboard").style.display = "none";
+}
+
+// ── ORDERS ──
+async function loadOrders() {
+  try {
+    const token = localStorage.getItem("token");
+    const res = await fetch(API + "/orders", { headers: token ? { Authorization: "Bearer " + token } : {} });
+    const data = await res.json();
+    orders = data;
+  } catch {
+    orders = DEMO_ORDERS;
+  }
+  renderOrders();
+  updateCounts();
+}
+
+function startPolling() {
+  pollInterval = setInterval(loadOrders, 8000);
+}
+
+function fmtRp(n) {
+  return "Rp " + Math.round(n).toLocaleString("id-ID");
+}
+function fmtTime(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+}
+
+const STATUS = {
+  pending:    { label: "Menunggu", color: "#EF9F27", bg: "rgba(239,159,39,0.1)",  border: "rgba(239,159,39,0.25)" },
+  processing: { label: "Diproses", color: "#378ADD", bg: "rgba(55,138,221,0.1)",  border: "rgba(55,138,221,0.25)" }, 
+  completed:  { label: "Selesai",  color: "#3DB87A", bg: "rgba(61,184,122,0.1)",  border: "rgba(61,184,122,0.25)" },
+  cancelled:  { label: "Batal",    color: "#E24B4A", bg: "rgba(226,75,74,0.1)",   border: "rgba(226,75,74,0.25)"  },
+};
+
+function filterStatus(status, el) {
+  currentFilter = status;
+  document.querySelectorAll(".ftab").forEach(t => {
+    t.classList.remove("active");
+    t.style.background = "transparent";
+    t.style.borderColor = "var(--border-dim)";
+    t.style.color = "var(--cream-dim)";
+    t.style.fontWeight = "400";
+  });
+  if (el) {
+    el.classList.add("active");
+    el.style.background = "var(--gold)";
+    el.style.borderColor = "var(--gold)";
+    el.style.color = "#0C0A07";
+    el.style.fontWeight = "600";
+  }
+  renderOrders();
+}
+
+function renderOrders() {
+  const list = document.getElementById("orders-list");
+  const filtered = currentFilter === "all" ? orders : orders.filter(o => o.status === currentFilter);
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div style="grid-column:1/-1;padding:3rem;text-align:center;color:var(--cream-dim);font-size:0.875rem;">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem;">📋</div>
+      <div>Tidak ada pesanan ${currentFilter === 'all' ? '' : STATUS[currentFilter]?.label?.toLowerCase() || ''}</div>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(order => {
+    const s = STATUS[order.status] || STATUS.pending;
+
+    // Backend returns MenuItems array via include, each with OrderItem (quantity) through
+    const menuItems = order.MenuItems || order.items || [];
+    const itemLines = menuItems.map(i => {
+      const qty   = i.OrderItem?.quantity || i.qty || i.quantity || 1;
+      const price = i.price || 0;
+      const name  = i.name || i.nama || "Item";
+      return `
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border-dim);font-size:0.8125rem;">
+          <span style="color:var(--cream);">${name} <span style="color:var(--cream-dim);">×${qty}</span></span>
+          <span style="color:var(--cream-dim);">${fmtRp(price * qty)}</span>
+        </div>`;
+    }).join("");
+
+    // hitung total dari items (backend tidak kirim field total)
+    const calculatedTotal = menuItems.reduce((a, i) => {
+      const qty   = i.OrderItem?.quantity || i.qty || i.quantity || 1;
+      const price = i.price || 0;
+      return a + qty * price;
+    }, 0);
+    const total = order.total || order.totalPrice || calculatedTotal;
+
+    // nama customer: dari customerName, atau User.username, atau fallback
+    const customerName = order.customerName
+      || order.Customer?.username
+      || order.User?.username
+      || (order.customerId ? `Customer #${order.customerId}` : "Pelanggan");
+
+    const nextBtn = order.status === "pending"
+      ? `<button onclick="updateStatus(${order.id},'processing')" style="flex:1;background:rgba(55,138,221,0.15);border:1px solid rgba(55,138,221,0.3);color:#85B7EB;border-radius:8px;padding:8px;font-size:0.8125rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;" onmouseover="this.style.background='rgba(55,138,221,0.25)'" onmouseout="this.style.background='rgba(55,138,221,0.15)'">▶ Proses</button>`
+      : order.status === "processing"
+      ? `<button onclick="updateStatus(${order.id},'completed')" style="flex:1;background:rgba(61,184,122,0.15);border:1px solid rgba(61,184,122,0.3);color:#3DB87A;border-radius:8px;padding:8px;font-size:0.8125rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;" onmouseover="this.style.background='rgba(61,184,122,0.25)'" onmouseout="this.style.background='rgba(61,184,122,0.15)'">✓ Selesai</button>`
+      : "";
+    const cancelBtn = order.status !== "completed" && order.status !== "cancelled"
+      ? `<button onclick="updateStatus(${order.id},'cancelled')" style="background:rgba(226,75,74,0.1);border:1px solid rgba(226,75,74,0.25);color:#E24B4A;border-radius:8px;padding:8px 12px;font-size:0.8125rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;" onmouseover="this.style.background='rgba(226,75,74,0.2)'" onmouseout="this.style.background='rgba(226,75,74,0.1)'">✕</button>`
+      : "";
+
+    return `<div class="order-card" style="background:var(--bg-card);border:1px solid var(--border-dim);border-radius:16px;padding:1.125rem;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-size:11px;color:var(--cream-dim);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;">${fmtTime(order.created_at) || fmtTime(order.createdAt) || ''}</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1rem;color:var(--cream);">#${order.id} — ${customerName}</div>
+        </div>
+        <div style="background:${s.bg};border:1px solid ${s.border};color:${s.color};border-radius:50px;padding:4px 12px;font-size:0.75rem;font-weight:600;white-space:nowrap;">${s.label}</div>
+      </div>
+      <div style="border-top:1px solid var(--border-dim);padding-top:8px;">
+        ${itemLines || '<div style="font-size:0.8125rem;color:var(--cream-dim);padding:4px 0;">Tidak ada item</div>'}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;">
+        <span style="font-size:0.8125rem;color:var(--cream-dim);">Total</span>
+        <span style="font-family:'Playfair Display',serif;color:var(--gold);font-size:1rem;">${total > 0 ? fmtRp(total) : '–'}</span>
+      </div>
+      ${nextBtn || cancelBtn ? `<div style="display:flex;gap:8px;margin-top:2px;">${nextBtn}${cancelBtn}</div>` : ''}
+    </div>`;
+  }).join("");
+}
+
+function updateCounts() {
+  const counts = { pending:0, process:0, completed:0 };
+  let revenue = 0;
+  orders.forEach(o => {
+    if (counts[o.status] !== undefined) counts[o.status]++;
+    if (o.status === "completed") revenue += o.total || 0;
+  });
+  document.getElementById("count-waiting").textContent  = counts.pending;
+  document.getElementById("count-process").textContent  = counts.process;
+  document.getElementById("count-done").textContent     = counts.completed;
+  document.getElementById("count-revenue").textContent  = fmtRp(revenue);
+  document.getElementById("stat-queue").textContent     = counts.pending + counts.process;
+}
+
+async function updateStatus(id, status) {
+  const token = localStorage.getItem("token");
+  try {
+    const res = await fetch(`${API}/orders/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: "Bearer " + token } : {})
+      },
+      body: JSON.stringify({ status })
+    });
+
+    // Tambahan: log response detail
+    console.log("PATCH status:", res.status, res.url);
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      console.error("Gagal update:", res.status, err);
+      return;
+    }
+
+    // Update local state
+    const order = orders.find(o => o.id === id);
+    if (order) order.status = status;
+    renderOrders();
+    updateCounts();
+
+  } catch (e) {
+    console.error("Network error saat update:", e);
+  }
+}
+
+// ── DEMO DATA ──
+const DEMO_ORDERS = [
+  { id:101, customer:"Meja 3 — Budi", status:"pending", created_at: new Date(Date.now()-180000).toISOString(), total:97000,
+    items:[{ name:"Cappuccino", qty:2, price:32000 },{ name:"Croissant", qty:1, price:28000 },{ name:"Espresso", qty:1, price:22000 }] },
+  { id:102, customer:"Takeaway — Sari", status:"process", created_at: new Date(Date.now()-420000).toISOString(), total:71000,
+    items:[{ name:"Cold Brew", qty:1, price:38000 },{ name:"Banana Cake", qty:1, price:25000 },{ name:"Espresso", qty:1, price:22000 }] },
+  { id:103, customer:"Meja 1 — Rino", status:"completed", created_at: new Date(Date.now()-900000).toISOString(), total:70000,
+    items:[{ name:"Latte", qty:1, price:35000 },{ name:"Matcha Latte", qty:1, price:36000 }] },
+  { id:104, customer:"Meja 5 — Dewi", status:"pending", created_at: new Date(Date.now()-60000).toISOString(), total:40000,
+    items:[{ name:"Affogato", qty:1, price:40000 }] },
+  { id:105, customer:"Takeaway — Andi", status:"completed", created_at: new Date(Date.now()-1800000).toISOString(), total:67000,
+    items:[{ name:"Flat White", qty:1, price:34000 },{ name:"Cokelat Panas", qty:1, price:30000 }] },
+];
+
+// ── AUTO-LOGIN IF TOKEN EXISTS ──
+window.addEventListener("DOMContentLoaded", () => {
+  const token = localStorage.getItem("token");
+  const name  = localStorage.getItem("kasirName");
+  if (token && name) showDashboard(name);
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && document.querySelector(".page").style.display !== "none") submitForm();
+});
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ router.use(authenticateToken);
 
 router.post("/", authorizeRole("customer"), ordersController.createOrder);
 router.get("/", authorizeRole("cashier"), ordersController.getOrders);
-router.put(
+router.patch(
   "/:id",
   authorizeRole("cashier"),
   ordersController.updateOrderStatus

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Kasir</title>
+
+<style>
+body {
+  font-family: Arial;
+  background:#FDF8F0;
+  padding:20px;
+}
+
+.card {
+  background:white;
+  padding:15px;
+  margin-bottom:10px;
+  border-radius:10px;
+}
+</style>
+</head>
+<body>
+
+<h2>Dashboard Kasir</h2>
+
+<button onclick="logout()">Logout</button>
+
+<h3>Menu</h3>
+<div id="menu"></div>
+
+<script>
+const token = localStorage.getItem("token");
+
+// ❌ belum login
+if(!token){
+  window.location.href = "kasir.html";
+}
+
+// ambil menu dari backend
+async function loadMenu(){
+  const res = await fetch("http://localhost:3000/menu", {
+    headers:{
+      "Authorization": "Bearer " + token
+    }
+  });
+
+  if(res.status === 401){
+    alert("Session habis, login ulang");
+    logout();
+    return;
+  }
+
+  const data = await res.json();
+
+  const el = document.getElementById("menu");
+
+  el.innerHTML = data.map(m => `
+    <div class="card">
+      <b>${m.name}</b><br>
+      Rp ${m.price}
+    </div>
+  `).join('');
+}
+
+function logout(){
+  localStorage.removeItem("token");
+  window.location.href = "kasir.html";
+}
+
+loadMenu();
+</script>
+
+</body>
+</html>

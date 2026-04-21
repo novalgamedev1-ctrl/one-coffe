@@ -3,11 +3,10 @@ const router = express.Router();
 const { menuController } = require("../controllers");
 const { authenticateToken, authorizeRole } = require("../middlewares/auth");
 
-router.use(authenticateToken);
-
 router.get("/", menuController.getMenuItems);
-router.post("/", authorizeRole("owner"), menuController.createMenuItem);
-router.put("/:id", authorizeRole("owner"), menuController.updateMenuItem);
-router.delete("/:id", authorizeRole("owner"), menuController.deleteMenuItem);
+
+router.post("/", authenticateToken, authorizeRole("owner"), menuController.createMenuItem);
+router.put("/:id", authenticateToken, authorizeRole("owner"), menuController.updateMenuItem);
+router.delete("/:id", authenticateToken, authorizeRole("owner"), menuController.deleteMenuItem);
 
 module.exports = router;
